@@ -1,0 +1,13 @@
+# 本地缓存与临时文件，不入库
+.cache/
+__pycache__/
+*.pyc
+
+# 本地交互测试截图
+preview.png
+
+# macOS
+.DS_Store
+
+# 单文件打包版由 Actions 自动生成，不入库（避免重复提交大文件）
+识股.html
