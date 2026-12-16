@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A股全市场股票记忆闪卡：剔除ST和新股，龙头优先，题材分类与近期行情归因。">
+  <title>识股 · A股记忆闪卡</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">识</span>
+      <div><strong>识股</strong><span>A-SHARE CARDS</span></div>
+    </div>
+    <nav class="main-nav" aria-label="主导航">
+      <button class="nav-btn active" data-view="study">刷卡学习</button>
+      <button class="nav-btn" data-view="library">股票库</button>
+    </nav>
+    <div class="header-actions">
+      <span class="data-date" id="dataDate">数据读取中</span>
+      <button class="btn btn-quiet" id="openAbout">数据说明</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="metric-strip" aria-label="学习概况">
+      <div class="metric"><span>股票池</span><strong id="totalStocks">—</strong><small>剔除 ST / 新股</small></div>
+      <div class="metric"><span>板块代表</span><strong id="leaderStocks">—</strong><small>规模 / 活跃 / 动量</small></div>
+      <div class="metric"><span>今日已学</span><strong id="todayReviews">0</strong><small>次有效复习</small></div>
+      <div class="metric"><span>已掌握</span><strong id="masteredStocks">0</strong><small id="masteredRate">全市场 0%</small></div>
+    </section>
+
+    <section id="studyView" class="view active">
+      <div class="study-layout">
+        <aside class="filter-panel">
+          <div class="panel-title">学习范围</div>
+          <label>行业板块<select id="studyIndustry"><option value="">全部行业</option></select></label>
+          <label>题材概念<select id="studyTheme"><option value="">全部题材</option></select></label>
+          <label>交易所<select id="studyMarket"><option value="">沪深北全部</option><option value="SH">上海</option><option value="SZ">深圳</option><option value="BJ">北京</option></select></label>
+          <label>抽卡方式<select id="studyMode"><option value="priority">龙头与代表股优先</option><option value="random">随机抽卡</option><option value="review">优先到期复习</option><option value="unseen">只学没见过的</option></select></label>
+          <label>每轮数量<select id="sessionSize"><option value="20">20 张</option><option value="30" selected>30 张</option><option value="50">50 张</option><option value="100">100 张</option></select></label>
+          <label class="check-row"><input type="checkbox" id="leaderOnly"> 只看板块代表股</label>
+          <label class="check-row"><input type="checkbox" id="risingOnly"> 只看近 20 日上涨</label>
+          <label class="check-row"><input type="checkbox" id="favoriteOnly"> 只看收藏</label>
+          <button class="btn btn-primary full" id="startSession">开始新一轮</button>
+          <button class="btn full" id="resetFilters">清空筛选</button>
+          <div class="filter-note">默认把各行业规模、成交和动量代表放在前面，再逐步覆盖其他股票。</div>
+        </aside>
+
+        <div class="study-stage">
+          <div class="session-head">
+            <div><span id="sessionLabel">龙头优先</span><strong id="sessionProgress">0 / 0</strong></div>
+            <div class="progress-track"><span id="sessionBar"></span></div>
+          </div>
+
+          <div class="card-wrap" id="cardWrap">
+            <div class="stock-card" id="stockCard" tabindex="0" role="button" aria-label="点击翻转股票卡片">
+              <div class="card-face card-front">
+                <div class="card-topline"><span class="eyebrow">这家公司做什么？</span><button class="star-btn" id="favoriteBtn" aria-label="收藏">收藏</button></div>
+                <div class="stock-identity">
+                  <h1 id="frontName">—</h1>
+                  <div id="frontCode" class="stock-code">------</div>
+                  <div id="frontLeaders" class="tag-row"></div>
+                </div>
+                <div class="front-industry" id="frontIndustry">—</div>
+                <div class="memory-prompt">
+                  <span>先回忆，再翻面</span>
+                  <p>主营业务是什么？属于哪些题材？近期为什么受到关注？</p>
+                </div>
+                <div class="flip-hint">点击卡片或按空格翻面</div>
+              </div>
+
+              <div class="card-face card-back">
+                <div class="back-heading">
+                  <div><span id="backName">—</span><small id="backCompany">—</small></div>
+                  <button class="star-btn" id="favoriteBackBtn" aria-label="收藏">收藏</button>
+                </div>
+                <div class="card-scroll">
+                  <section class="info-section">
+                    <h3>主营业务</h3>
+                    <div id="businessKeywords" class="keyword-row"></div>
+                    <p id="backBusiness">—</p>
+                  </section>
+                  <section class="info-section">
+                    <h3>题材分类 <small>东方财富 F10</small></h3>
+                    <div id="backThemes" class="tag-row wrap"></div>
+                    <p id="industryPath" class="subtle-text"></p>
+                  </section>
+                  <section class="info-section reason-section" id="reasonSection">
+                    <h3><span id="reasonLabel">近期表现</span><small id="reasonSource"></small></h3>
+                    <p id="backReason">—</p>
+                  </section>
+                  <section class="quote-grid" id="quoteGrid"></section>
+                  <details class="profile-details">
+                    <summary>公司简介与资料来源</summary>
+                    <p id="backProfile"></p>
+                    <a id="stockSource" href="#" target="_blank" rel="noopener">查看东方财富个股资料</a>
+                  </details>
+                </div>
+              </div>
+            </div>
+            <div class="empty-card hidden" id="emptyCard">
+              <strong>当前筛选下没有卡片</strong>
+              <p>减少筛选条件，或开始下一轮继续复习。</p>
+              <button class="btn btn-primary" id="emptyReset">查看全部股票</button>
+            </div>
+          </div>
+
+          <div class="study-actions">
+            <button class="btn flip-btn" id="flipBtn">显示答案 <kbd>Space</kbd></button>
+            <div class="grade-group" id="gradeGroup">
+              <button class="btn grade-again" data-grade="0" disabled>陌生 <kbd>1</kbd></button>
+              <button class="btn grade-hard" data-grade="1" disabled>模糊 <kbd>2</kbd></button>
+              <button class="btn grade-know" data-grade="2" disabled>认识 <kbd>3</kbd></button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="queue-panel">
+          <div class="panel-title">本轮接下来</div>
+          <div id="upcomingList" class="upcoming-list"></div>
+          <div class="shortcut-list">
+            <div><span>翻面</span><kbd>Space</kbd></div>
+            <div><span>陌生 / 模糊 / 认识</span><kbd>1 / 2 / 3</kbd></div>
+            <div><span>收藏</span><kbd>F</kbd></div>
+          </div>
+          <div class="mastery-legend"><span class="dot new"></span>新卡 <span class="dot learning"></span>学习中 <span class="dot mastered"></span>已掌握</div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="libraryView" class="view">
+      <div class="library-toolbar">
+        <div class="search-box"><input type="search" id="librarySearch" placeholder="搜索名称、代码、主营业务或题材" autocomplete="off"></div>
+        <select id="libraryIndustry"><option value="">全部行业</option></select>
+        <select id="libraryTheme"><option value="">全部题材</option></select>
+        <select id="libraryStatus"><option value="">全部学习状态</option><option value="new">未学习</option><option value="learning">学习中</option><option value="mastered">已掌握</option><option value="favorite">已收藏</option></select>
+        <label class="check-row compact"><input type="checkbox" id="libraryLeader"> 板块代表</label>
+      </div>
+      <div class="library-summary"><span id="libraryCount">0 只</span><span>点击任意一行查看完整卡片</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>股票</th><th>行业 / 题材</th><th>近期表现</th><th class="num">总市值</th><th>板块角色</th><th>学习状态</th></tr></thead>
+          <tbody id="stockTable"></tbody>
+        </table>
+      </div>
+      <div class="pagination"><button class="btn" id="prevPage">上一页</button><span id="pageInfo">1 / 1</span><button class="btn" id="nextPage">下一页</button></div>
+    </section>
+  </main>
+
+  <footer>数据仅用于熟悉上市公司，不构成投资建议。学习记录只保存在当前浏览器。</footer>
+
+  <dialog id="aboutDialog" class="modal">
+    <div class="modal-head"><div><h2>数据与口径</h2><p id="generatedAt"></p></div><button class="icon-btn" data-close="aboutDialog" aria-label="关闭">×</button></div>
+    <div class="modal-body">
+      <section><h3>股票范围</h3><p id="coverageText"></p><p>默认把上市不足 365 天的股票视为新股。名称含 ST、*ST 或退市标记的股票直接剔除；沪深北 A 股均保留。</p></section>
+      <section><h3>“龙头”如何标记</h3><p>这里不是主观的行业地位排名，而是三个可复核的行情标签：行业内总市值第一的“规模龙头”、当日成交额第一的“成交活跃”、近 20 日涨幅第一且为正的“20日动量”。标签用于安排学习顺序，不代表推荐。</p></section>
+      <section><h3>上涨理由如何写</h3><p>近期有涨停记录时，采用同花顺涨停揭秘的公开原因并标注日期。其他上涨股票只写近 5 日、20 日涨跌、量能和题材映射，称为“量价与题材观察”。区间涨跌按新浪财经日K收盘价计算，为不复权口径，期间除权的个股会有偏差。没有公开事件依据时，不把板块联动写成确定利好。</p></section>
+      <section><h3>数据来源</h3><div id="sourceList" class="source-list"></div><p>以上均为第三方公开数据，可能存在延迟或缺漏；公司事件和经营信息应与交易所公告、公司定期报告核对。</p></section>
+      <section><h3>参考的 GitHub 项目</h3><div id="referenceList" class="source-list"></div><p>交互参考 Stock-Flashcards 的翻面和本地记录思路；本应用重新实现了龙头分层、题材筛选、近期归因与间隔复习。</p></section>
+      <section><h3>更新数据与学习记录</h3><p>在项目目录运行 <code>python3 scripts/update_data.py</code> 即可更新。脚本只用 Python 标准库，带本地缓存；网络接口改版或限流时，失败项会单独记录。</p><div class="button-row"><button class="btn" id="exportProgress">导出学习记录</button><button class="btn" id="importProgressBtn">导入学习记录</button><button class="btn danger" id="resetProgress">清空学习记录</button><input type="file" id="importProgress" accept="application/json" class="hidden"></div></section>
+    </div>
+  </dialog>
+
+  <dialog id="detailDialog" class="modal detail-modal">
+    <div class="modal-head"><div><h2 id="detailTitle">股票详情</h2><p id="detailSubtitle"></p></div><button class="icon-btn" data-close="detailDialog" aria-label="关闭">×</button></div>
+    <div class="modal-body" id="detailBody"></div>
+    <div class="modal-footer"><button class="btn" id="detailFavorite">收藏</button><button class="btn btn-primary" id="detailStudy">立即学习这张卡</button></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="data/stocks.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
